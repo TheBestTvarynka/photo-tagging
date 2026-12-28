@@ -15,15 +15,25 @@ const isTextField = (target: EventTarget | null): boolean => {
     );
 };
 
-// Shift+S jumps to the person search. A text field keeps the key, so a
-// capital S can still be typed into it.
-export function registerFocusPersonSearchHotkey(scope: Scope, focusPersonSearch: () => void) {
-    scope.register(['Shift'], 'S', (evt) => {
+// Registers Shift+`key` to run `focus`. A text field keeps the key, so the
+// capital letter can still be typed into it.
+const registerFocusHotkey = (scope: Scope, key: string, focus: () => void) => {
+    scope.register(['Shift'], key, (evt) => {
         if (isTextField(evt.target)) {
             return true;
         }
 
-        focusPersonSearch();
+        focus();
         return false;
     });
+};
+
+// Shift+S jumps to the person search.
+export function registerFocusPersonSearchHotkey(scope: Scope, focusPersonSearch: () => void) {
+    registerFocusHotkey(scope, 'S', focusPersonSearch);
+}
+
+// Shift+T jumps to the hashtag input.
+export function registerFocusHashtagInputHotkey(scope: Scope, focusHashtagInput: () => void) {
+    registerFocusHotkey(scope, 'T', focusHashtagInput);
 }
