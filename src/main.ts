@@ -104,9 +104,9 @@ export default class PhotoTagging extends Plugin {
     }
 
     isImageFile(file: TAbstractFile): boolean {
-        return (
-            file.name.endsWith('.jpg') || file.name.endsWith('.png') || file.name.endsWith('.jpeg')
-        );
+        // Cameras often write uppercase extensions, like `PA141866.JPG`.
+        const name = file.name.toLowerCase();
+        return name.endsWith('.jpg') || name.endsWith('.png') || name.endsWith('.jpeg');
     }
 
     // Backfills deep-zoom tiles for every image referenced in the db, for
