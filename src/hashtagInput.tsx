@@ -1,5 +1,5 @@
 import { getIcon } from 'obsidian';
-import { useMemo, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 
 import { comboboxProps, SuggestionList, useSuggestionList } from './suggestionList';
 
@@ -15,15 +15,26 @@ export const HashtagInput = ({
     setHashtags,
     allHashtagNames,
     onHashtagClick,
+    focusRef,
 }: {
     hashtags: string[];
     setHashtags: (hashtags: string[]) => void;
     allHashtagNames: string[];
     onHashtagClick: (name: string) => void;
+    // Filled in by the component so the view's hotkey can reach the input.
+    focusRef: MutableRefObject<(() => void) | null>;
 }) => {
     const [query, setQuery] = useState('');
     const [isFocused, setIsFocused] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        focusRef.current = () => inputRef.current?.focus();
+
+        return () => {
+            focusRef.current = null;
+        };
+    }, [focusRef]);
 
     const suggestions = useMemo<Suggestion[]>(() => {
         const trimmed = query.trim();
@@ -72,6 +83,7 @@ export const HashtagInput = ({
                     ref={inputRef}
                     type="text"
                     placeholder="Add hashtag..."
+                    aria-keyshortcuts="Shift+T"
                     value={query}
                     {...comboboxProps(list)}
                     onChange={(e) => setQuery(e.target.value)}

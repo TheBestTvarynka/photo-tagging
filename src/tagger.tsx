@@ -11,7 +11,7 @@ import {
 import type PhotoTagging from './main';
 import { HashtagInput } from './hashtagInput';
 import { comboboxProps, SuggestionList, useSuggestionList } from './suggestionList';
-import { registerFocusPersonSearchHotkey } from './taggerHotkeys';
+import { registerFocusHashtagInputHotkey, registerFocusPersonSearchHotkey } from './taggerHotkeys';
 import {
     createContext,
     StrictMode,
@@ -76,10 +76,13 @@ export const ReactView = ({
     allHashtagNames,
     onHashtagClick,
     focusPersonSearchRef,
+    focusHashtagInputRef,
 }: TaggerState & {
     onHashtagClick: (name: string) => void;
     // Filled in by the component so the view's hotkey can reach the search input.
     focusPersonSearchRef: MutableRefObject<(() => void) | null>;
+    // Filled in by the hashtag input so the view's hotkey can reach it.
+    focusHashtagInputRef: MutableRefObject<(() => void) | null>;
 }) => {
     const app = useContext(AppContext);
 
@@ -411,6 +414,7 @@ export const ReactView = ({
                         }
                         allHashtagNames={allHashtagNames}
                         onHashtagClick={onHashtagClick}
+                        focusRef={focusHashtagInputRef}
                     />
                 </div>
             </div>
@@ -430,6 +434,7 @@ export class TaggerView extends ItemView {
         allHashtagNames: [],
     };
     focusPersonSearchRef: MutableRefObject<(() => void) | null> = { current: null };
+    focusHashtagInputRef: MutableRefObject<(() => void) | null> = { current: null };
 
     constructor(leaf: WorkspaceLeaf, plugin: PhotoTagging) {
         super(leaf);
@@ -439,6 +444,7 @@ export class TaggerView extends ItemView {
 
         this.scope = new Scope(this.app.scope);
         registerFocusPersonSearchHotkey(this.scope, () => this.focusPersonSearchRef.current?.());
+        registerFocusHashtagInputHotkey(this.scope, () => this.focusHashtagInputRef.current?.());
     }
 
     getViewType() {
@@ -541,6 +547,7 @@ export class TaggerView extends ItemView {
                             this.plugin.openHashtagNote(name).catch((err) => console.error(err));
                         }}
                         focusPersonSearchRef={this.focusPersonSearchRef}
+                        focusHashtagInputRef={this.focusHashtagInputRef}
                     />
                 </StrictMode>
             </AppContext.Provider>,
