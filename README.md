@@ -55,9 +55,11 @@ cp manifest.json ${PHOTO_TAGGING_DIR}
 1. You manually add tags to photos using the built-in tagger:
    ![](./assets/tagging.png)
    
-   You can open tagger from the file context menu (`Tag people` option):
+   You can open tagger from the file context menu (`Open in tagger` option):
    
    ![](./assets/context_menu.png)
+
+   The image opens in the current tab. Hold `Ctrl` (`Cmd` on macOS) while selecting the option to open it in a new tab.
 2. Every tag is linked to some note. In my case, every note represents a person.
 3. Add the following code block to see the person's photos inside the note:
    ```md

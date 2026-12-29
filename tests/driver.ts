@@ -270,3 +270,54 @@ export async function getContextMenuTitles(
         vaultPath: vault.path,
     });
 }
+
+// Right-clicks the element and selects the menu item, holding `modifiers` for that
+// second click only.
+export async function selectContextMenuItem(
+    vault: TemporaryVault,
+    selector: string,
+    title: string,
+    modifiers: Modifier[] = [],
+): Promise<void> {
+    await evalInObsidian({
+        input: { selector, title, modifiers },
+        callback: async ({ selector, title, modifiers, lib: { clickElement, waitUntil } }) => {
+            const element = document.querySelector<HTMLElement>(selector);
+            if (!element) {
+                throw new Error(`Element not found: ${selector}`);
+            }
+
+            const findItem = () =>
+                Array.from(document.querySelectorAll<HTMLElement>('.menu .menu-item')).find(
+                    (item) => item.querySelector('.menu-item-title')?.textContent === title,
+                );
+
+            await clickElement({ element, button: 'right' });
+            await waitUntil({
+                predicate: () => findItem() !== undefined,
+                message: `Menu item not found: ${title}`,
+            });
+
+            await clickElement({ element: findItem()!, modifiers });
+            await waitUntil({
+                predicate: () => document.querySelector('.menu') === null,
+                message: 'Context menu did not close',
+            });
+        },
+        vaultPath: vault.path,
+    });
+}
+
+// View types of all tabs in the main area, in the tab order.
+export async function getTabTypes(vault: TemporaryVault): Promise<string[]> {
+    return evalInObsidian({
+        callback: ({ app }) => {
+            const types: string[] = [];
+            app.workspace.iterateRootLeaves((leaf) => {
+                types.push(leaf.getViewState().type);
+            });
+            return types;
+        },
+        vaultPath: vault.path,
+    });
+}

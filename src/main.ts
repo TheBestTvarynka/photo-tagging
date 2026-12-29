@@ -1,4 +1,13 @@
-import { Plugin, Menu, MenuItem, Notice, TAbstractFile, TFile, normalizePath } from 'obsidian';
+import {
+    Keymap,
+    Plugin,
+    Menu,
+    MenuItem,
+    Notice,
+    TAbstractFile,
+    TFile,
+    normalizePath,
+} from 'obsidian';
 
 import { ImagePath, Tag, TaggerView, VIEW_TYPE } from './tagger';
 import { DEFAULT_SETTINGS, PhotoTaggingSettings, PhotoRaggingSettingTab } from './settings';
@@ -211,7 +220,7 @@ export default class PhotoTagging extends Plugin {
         return { tags, setTags, hashtags, setHashtags, allHashtagNames };
     }
 
-    async activateView(file: TAbstractFile) {
+    async activateView(file: TAbstractFile, newTab = false) {
         if (!(file instanceof TFile)) {
             return;
         }
@@ -228,7 +237,7 @@ export default class PhotoTagging extends Plugin {
         const { tags, setTags, hashtags, setHashtags, allHashtagNames } =
             this.buildTaggerContext(file);
 
-        const leaf = this.app.workspace.getLeaf(false);
+        const leaf = this.app.workspace.getLeaf(newTab ? 'tab' : false);
         await leaf.setViewState({
             type: VIEW_TYPE,
             active: true,
@@ -369,8 +378,10 @@ export default class PhotoTagging extends Plugin {
             menu.addItem((item: MenuItem) => {
                 item.setTitle('Open in tagger')
                     .setIcon('pin')
-                    .onClick(async () => {
-                        this.activateView(file).catch((err) => console.error(err));
+                    .onClick((event) => {
+                        // `Mod` is Ctrl, or Cmd on macOS, where Ctrl+click is a right click.
+                        const newTab = Keymap.isModifier(event, 'Mod');
+                        this.activateView(file, newTab).catch((err) => console.error(err));
                     });
             });
         }
