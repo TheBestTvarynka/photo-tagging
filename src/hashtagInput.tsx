@@ -83,7 +83,7 @@ export const HashtagInput = ({
                     ref={inputRef}
                     type="text"
                     placeholder="Add hashtag..."
-                    aria-keyshortcuts="Shift+T"
+                    aria-keyshortcuts="Control+Shift+T"
                     value={query}
                     {...comboboxProps(list)}
                     onChange={(e) => setQuery(e.target.value)}

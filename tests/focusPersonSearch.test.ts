@@ -42,11 +42,11 @@ describe('person search hotkey', () => {
         }
     };
 
-    it('focuses the person search on Shift+S', async () => {
+    it('focuses the person search on Ctrl+Shift+S', async () => {
         await openFreshImage('hotkey-focus');
         expect(await isFocused(vault, PERSON_INPUT)).toBe(false);
 
-        await pressKey(vault, 'S', ['Shift']);
+        await pressKey(vault, 'S', ['Ctrl', 'Shift']);
 
         await expect.poll(() => isFocused(vault, PERSON_INPUT)).toBe(true);
         await typeKeys('Marie');
@@ -57,14 +57,14 @@ describe('person search hotkey', () => {
             .toEqual(['Marie_Curie']);
     });
 
-    it('replaces a selected person with the search on Shift+S', async () => {
+    it('replaces a selected person with the search on Ctrl+Shift+S', async () => {
         await openFreshImage('hotkey-replace');
         await typeInto(vault, PERSON_INPUT, 'Marie');
         await expect.poll(async () => (await getSuggestions(vault, PERSON_LIST)).length).toBe(1);
         await pressKey(vault, 'Enter');
         await expect.poll(() => getTexts(vault, SELECTED_PERSON)).toEqual(['Marie_Curie']);
 
-        await pressKey(vault, 'S', ['Shift']);
+        await pressKey(vault, 'S', ['Ctrl', 'Shift']);
 
         await expect.poll(() => isFocused(vault, PERSON_INPUT)).toBe(true);
         expect(await getTexts(vault, SELECTED_PERSON)).toEqual([]);
@@ -74,14 +74,16 @@ describe('person search hotkey', () => {
             .toEqual(['Isaac_Newton']);
     });
 
-    it('types a capital S in a text field instead', async () => {
+    it('moves the focus from the hashtag input to the person search', async () => {
         await openFreshImage('hotkey-text-field');
         await typeInto(vault, HASHTAG_INPUT, 'a');
 
-        await pressKey(vault, 'S', ['Shift']);
+        await pressKey(vault, 'S', ['Ctrl', 'Shift']);
 
-        await expect.poll(() => getInputValue(vault, HASHTAG_INPUT)).toBe('aS');
-        expect(await isFocused(vault, HASHTAG_INPUT)).toBe(true);
-        expect(await getInputValue(vault, PERSON_INPUT)).toBe('');
+        await expect.poll(() => isFocused(vault, PERSON_INPUT)).toBe(true);
+        await typeKeys('b');
+        await expect.poll(() => getInputValue(vault, PERSON_INPUT)).toBe('b');
+        // The hotkey leaves the text of the previous input untouched.
+        expect(await getInputValue(vault, HASHTAG_INPUT)).toBe('a');
     });
 });

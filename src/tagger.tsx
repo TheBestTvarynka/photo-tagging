@@ -346,7 +346,7 @@ export const ReactView = ({
                             ref={searchInputRef}
                             type="text"
                             placeholder="Search page..."
-                            aria-keyshortcuts="Shift+S"
+                            aria-keyshortcuts="Control+Shift+S"
                             value={searchQuery}
                             {...comboboxProps(searchList)}
                             onChange={(e) => handleSearch(e.target.value)}

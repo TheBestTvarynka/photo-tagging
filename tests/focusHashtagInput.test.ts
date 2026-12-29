@@ -40,11 +40,11 @@ describe('hashtag input hotkey', () => {
         }
     };
 
-    it('focuses the hashtag input on Shift+T', async () => {
+    it('focuses the hashtag input on Ctrl+Shift+T', async () => {
         await openFreshImage('hotkey-focus');
         expect(await isFocused(vault, HASHTAG_INPUT)).toBe(false);
 
-        await pressKey(vault, 'T', ['Shift']);
+        await pressKey(vault, 'T', ['Ctrl', 'Shift']);
 
         await expect.poll(() => isFocused(vault, HASHTAG_INPUT)).toBe(true);
         await typeKeys('trip');
@@ -55,14 +55,16 @@ describe('hashtag input hotkey', () => {
             .toEqual(['Create «trip»']);
     });
 
-    it('types a capital T in a text field instead', async () => {
+    it('moves the focus from the person search to the hashtag input', async () => {
         await openFreshImage('hotkey-text-field');
         await typeInto(vault, PERSON_INPUT, 'a');
 
-        await pressKey(vault, 'T', ['Shift']);
+        await pressKey(vault, 'T', ['Ctrl', 'Shift']);
 
-        await expect.poll(() => getInputValue(vault, PERSON_INPUT)).toBe('aT');
-        expect(await isFocused(vault, PERSON_INPUT)).toBe(true);
-        expect(await getInputValue(vault, HASHTAG_INPUT)).toBe('');
+        await expect.poll(() => isFocused(vault, HASHTAG_INPUT)).toBe(true);
+        await typeKeys('b');
+        await expect.poll(() => getInputValue(vault, HASHTAG_INPUT)).toBe('b');
+        // The hotkey leaves the text of the previous input untouched.
+        expect(await getInputValue(vault, PERSON_INPUT)).toBe('a');
     });
 });
